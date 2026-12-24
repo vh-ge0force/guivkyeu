@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi Yêu Thương Mùa Giáng Sinh</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts hỗ trợ tiếng Việt đẹp mắt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome cho các icon tinh tế -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        script: ['"Dancing Script"', 'cursive'],
+                        sans: ['"Quicksand"', 'sans-serif'],
+                    },
+                    colors: {
+                        christmas: {
+                            red: '#8B1E24',
+                            darkRed: '#5A1115',
+                            green: '#163A2B',
+                            darkGreen: '#0D261C',
+                            gold: '#D4AF37',
+                            lightGold: '#F3E5AB',
+                            cream: '#FDF8EE',
+                            snow: '#F8FAFC'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Thiết lập nền tổng thể ấm áp */
+        body {
+            background: radial-gradient(circle at top, #1d4a37 0%, #0d261c 55%, #071711 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #F8FAFC;
+        }
+
+        /* Canvas tuyết rơi phủ toàn màn hình không cản trở tương tác */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Dải đèn nhấp nháy cạnh trên cùng */
+        .lights-wire {
+            position: fixed;
+            top: -8px;
+            left: 0;
+            width: 100%;
+            height: 36px;
+            display: flex;
+            justify-content: space-around;
+            z-index: 50;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .light-bulb {
+            width: 12px;
+            height: 18px;
+            border-radius: 50%;
+            position: relative;
+            top: 12px;
+            animation: twinkle 2s infinite ease-in-out;
+        }
+
+        .light-bulb::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 3px;
+            width: 6px;
+            height: 5px;
+            background: #222;
+            border-radius: 2px;
+        }
+
+        .light-gold { background: #FFD700; box-shadow: 0 0 12px 3px rgba(255, 215, 0, 0.7); animation-delay: 0s; }
+        .light-red { background: #FF4D4D; box-shadow: 0 0 12px 3px rgba(255, 77, 77, 0.7); animation-delay: 0.5s; }
+        .light-warm { background: #FFF0B3; box-shadow: 0 0 12px 3px rgba(255, 240, 179, 0.8); animation-delay: 1s; }
+        .light-green { background: #4ADE80; box-shadow: 0 0 12px 3px rgba(74, 222, 128, 0.6); animation-delay: 1.5s; }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.92); }
+        }
+
+        /* Hiệu ứng 3D cho phong bì */
+        .envelope-wrapper {
+            perspective: 1200px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-wrapper:hover:not(.opened) {
+            transform: translateY(-6px);
+        }
+
+        .envelope-base {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            height: 290px;
+            background: #7A1A20;
+            border-radius: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(212, 175, 55, 0.35);
+            margin: 0 auto;
+        }
+
+        /* Các nếp gấp bên trong phong bì */
+        .envelope-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .envelope-pocket::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 220px solid #8B1E24;
+            border-right: 220px solid #8B1E24;
+            border-top: 145px solid transparent;
+            border-bottom: 145px solid #962228;
+        }
+
+        /* Nắp phong bì */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 165px;
+            background: #6B161B;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s 0.2s;
+            z-index: 30;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.25));
+        }
+
+        .envelope-wrapper.opened .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 5;
+        }
+
+        /* Con dấu sáp */
+        .wax-seal {
+            position: absolute;
+            top: 132px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 62px;
+            height: 62px;
+            background: radial-gradient(circle at 30% 30%, #E5C158, #B8860B 70%, #8A6508 100%);
+            border-radius: 50%;
+            z-index: 35;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255,255,255,0.4);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            border: 2px solid #F3E5AB;
+        }
+
+        .envelope-wrapper.opened .wax-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.5);
+            pointer-events: none;
+        }
+
+        /* Tấm thiệp bên trong phong bì */
+        .letter-card-preview {
+            position: absolute;
+            bottom: 12px;
+            left: 5%;
+            width: 90%;
+            height: 92%;
+            border-radius: 10px;
+            z-index: 10;
+            transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s, opacity 0.5s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .envelope-wrapper.opened .letter-card-preview {
+            transform: translateY(-130px) scale(1.03);
+        }
+
+        /* Hiệu ứng hiện rõ lá thư đầy đủ sau khi mở */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-letter-open {
+            animation: fadeSlideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Các chủ đề nền thiệp */
+        .theme-snow {
+            background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 50%, #f1f5f9 100%);
+            color: #1e293b;
+            border: 2px solid #cbd5e1;
+        }
+        .theme-fireplace {
+            background: linear-gradient(145deg, #fff8ee 0%, #fae8cd 55%, #f5d8b0 100%);
+            color: #4a1c15;
+            border: 2px solid #d4af37;
+        }
+        .theme-pine {
+            background: linear-gradient(145deg, #102e22 0%, #173f2f 55%, #0c241b 100%);
+            color: #fdf8ee;
+            border: 2px solid #d4af37;
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d261c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4af37;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased relative selection:bg-christmas-gold selection:text-christmas-darkGreen">
+
+    <!-- Canvas Tuyết rơi -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Dải đèn nhấp nháy cạnh trên -->
+    <div class="lights-wire" id="christmasLights" aria-hidden="true"></div>
+
+    <!-- Hộp thông báo Toast (Thay thế cho alert) -->
+    <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none">
+        <div class="bg-christmas-darkRed/95 backdrop-blur-md text-christmas-lightGold border border-christmas-gold/60 px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 font-medium text-sm sm:text-base">
+            <i id="toastIcon" class="fa-solid fa-sparkles"></i>
+            <span id="toastMessage">Thông báo</span>
+        </div>
+    </div>
+
+    <!-- Thanh điều khiển góc trên bên phải (Nhạc & Tuyết) -->
+    <div class="fixed top-6 right-4 sm:right-6 z-50 flex items-center gap-2 sm:gap-3">
+        <button id="toggleSnowBtn" title="Bật/Tắt tuyết rơi" class="flex items-center gap-2 bg-black/40 hover:bg-black/60 backdrop-blur-md border border-christmas-gold/40 text-christmas-snow px-3 sm:px-4 py-2 rounded-full transition-all shadow-lg text-xs sm:text-sm">
+            <i class="fa-regular fa-snowflake text-sky-200 animate-spin" style="animation-duration: 8s;" id="snowIcon"></i>
+            <span class="hidden sm:inline" id="snowText">Tuyết: Bật</span>
+        </button>
+
+        <button id="toggleMusicBtn" title="Bật/Tắt nhạc Giáng Sinh" class="flex items-center gap-2 bg-christmas-red/90 hover:bg-christmas-red backdrop-blur-md border border-christmas-gold/60 text-christmas-lightGold px-3 sm:px-4 py-2 rounded-full transition-all shadow-lg text-xs sm:text-sm">
+            <i class="fa-solid fa-music" id="musicIcon"></i>
+            <span id="musicText">Phát nhạc</span>
+        </button>
+    </div>
+
+    <!-- Nội dung chính -->
+    <main class="relative z-10 max-w-5xl mx-auto px-4 pt-20 pb-16 min-h-screen flex flex-col">
+        
+        <!-- Tiêu đề trang -->
+        <header class="text-center mb-8">
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-christmas-red/30 border border-christmas-gold/40 text-christmas-lightGold text-xs sm:text-sm mb-3 backdrop-blur-sm">
+                <span>🎄</span>
+                <span>Mùa Đông An Lành & Ấm Áp</span>
+                <span>✨</span>
+            </div>
+            <h1 class="font-script text-4xl sm:text-6xl text-christmas-lightGold drop-shadow-[0_4px_12px_rgba(212,175,55,0.35)] mb-2">
+                Thiệp Giáng Sinh Yêu Thương
+            </h1>
+            <p class="text-sm sm:text-base text-emerald-100/80 max-w-xl mx-auto">
+                Viết những lời chúc ngọt ngào nhất và gửi tặng một tấm thiệp lung linh đến người bạn yêu thương trong đêm Noel.
+            </p>
+
+            <!-- Thanh chuyển đổi 2 chế độ -->
+            <div class="mt-6 inline-flex p-1.5 rounded-full bg-black/35 backdrop-blur-md border border-christmas-gold/30 shadow-xl">
+                <button id="tabCompose" onclick="switchMode('compose')" class="px-5 sm:px-7 py-2 rounded-full text-sm font-semibold transition-all bg-christmas-gold text-christmas-darkGreen shadow-md">
+                    <i class="fa-solid fa-pen-nib mr-1.5"></i> Soạn thiệp
+                </button>
+                <button id="tabView" onclick="switchMode('view')" class="px-5 sm:px-7 py-2 rounded-full text-sm font-semibold transition-all text-christmas-lightGold hover:bg-white/10">
+                    <i class="fa-solid fa-envelope-open-text mr-1.5"></i> Xem thiệp
+                </button>
+            </div>
+        </header>
+
+        <!-- CHẾ ĐỘ 1: SOẠN THIỆP -->
+        <section id="composeSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Cột trái: Form nhập nội dung -->
+            <div class="lg:col-span-7 bg-black/30 backdrop-blur-lg border border-christmas-gold/30 rounded-3xl p-5 sm:p-8 shadow-2xl">
+                <h2 class="text-xl font-bold text-christmas-lightGold mb-5 flex items-center gap-2">
+                    <i class="fa-solid fa-heart text-rose-400"></i>
+                    Thông điệp của bạn
+                </h2>
+
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-emerald-200/90 mb-1.5 font-semibold">Tên người nhận</label>
+                            <input type="text" id="inputRecipient" value="Em yêu của anh" placeholder="Ví dụ: Em yêu, Công chúa..." class="w-full bg-white/10 border border-christmas-gold/30 rounded-xl px-4 py-2.5 text-white placeholder-white/40 focus:outline-none focus:border-christmas-gold focus:ring-2 focus:ring-christmas-gold/30 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-emerald-200/90 mb-1.5 font-semibold">Tên người gửi</label>
+                            <input type="text" id="inputSender" value="Người luôn yêu em" placeholder="Ví dụ: Anh, Chồng tương lai..." class="w-full bg-white/10 border border-christmas-gold/30 rounded-xl px-4 py-2.5 text-white placeholder-white/40 focus:outline-none focus:border-christmas-gold focus:ring-2 focus:ring-christmas-gold/30 transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-emerald-200/90 mb-1.5 font-semibold">Tiêu đề thiệp</label>
+                        <input type="text" id="inputTitle" value="Giáng Sinh An Lành Nhé, Tình Yêu!" placeholder="Ví dụ: Merry Christmas My Love" class="w-full bg-white/10 border border-christmas-gold/30 rounded-xl px-4 py-2.5 text-white placeholder-white/40 focus:outline-none focus:border-christmas-gold focus:ring-2 focus:ring-christmas-gold/30 transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-emerald-200/90 mb-1.5 font-semibold">Lời chúc ngọt ngào</label>
+                        <textarea id="inputMessage" rows="5" placeholder="Hãy viết những điều từ trái tim bạn..." class="w-full bg-white/10 border border-christmas-gold/30 rounded-xl px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-christmas-gold focus:ring-2 focus:ring-christmas-gold/30 transition resize-none leading-relaxed">Giáng sinh năm nay thật đặc biệt vì anh có em ở bên. Cảm ơn em đã đến, mang theo nụ cười và sự ấm áp sưởi ấm cả mùa đông lạnh giá của anh. Chúc em luôn xinh đẹp, bình an và mãi hạnh phúc bên anh nhé. Yêu em nhiều lắm!</textarea>
+                    </div>
+
+                    <!-- Chọn chủ đề nền thiệp -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-emerald-200/90 mb-2 font-semibold">Chọn chủ đề thiệp</label>
+                        <div class="grid grid-cols-3 gap-2.5 sm:gap-3" id="themeSelector">
+                            <button type="button" onclick="selectTheme('fireplace')" data-theme="fireplace" class="theme-btn ring-2 ring-christmas-gold rounded-xl p-2.5 bg-gradient-to-br from-[#fff8ee] to-[#f5d8b0] text-[#4a1c15] text-center font-semibold text-xs sm:text-sm transition transform hover:scale-[1.02]">
+                                <div class="text-lg mb-1">🔥</div>
+                                Lò sưởi ấm
+                            </button>
+                            <button type="button" onclick="selectTheme('snow')" data-theme="snow" class="theme-btn rounded-xl p-2.5 bg-gradient-to-br from-[#f8fafc] to-[#cbd5e1] text-[#1e293b] text-center font-semibold text-xs sm:text-sm transition transform hover:scale-[1.02]">
+                                <div class="text-lg mb-1">❄️</div>
+                                Tuyết trắng
+                            </button>
+                            <button type="button" onclick="selectTheme('pine')" data-theme="pine" class="theme-btn rounded-xl p-2.5 bg-gradient-to-br from-[#102e22] to-[#173f2f] text-[#fdf8ee] border border-christmas-gold/50 text-center font-semibold text-xs sm:text-sm transition transform hover:scale-[1.02]">
+                                <div class="text-lg mb-1">🌲</div>
+                                Rừng thông
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Chọn sticker trang trí -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-emerald-200/90 mb-2 font-semibold">Chọn biểu tượng trang trí</label>
+                        <div class="flex flex-wrap gap-2" id="stickerSelector">
+                            <button type="button" onclick="selectSticker('❤️')" data-sticker="❤️" class="sticker-btn text-2xl p-2 rounded-xl bg-christmas-gold/30 border-2 border-christmas-gold transition hover:scale-110">❤️</button>
+                            <button type="button" onclick="selectSticker('🎄')" data-sticker="🎄" class="sticker-btn text-2xl p-2 rounded-xl bg-white/10 border border-white/20 transition hover:scale-110">🎄</button>
+                            <button type="button" onclick="selectSticker('🎅')" data-sticker="🎅" class="sticker-btn text-2xl p-2 rounded-xl bg-white/10 border border-white/20 transition hover:scale-110">🎅</button>
+                            <button type="button" onclick="selectSticker('🎁')" data-sticker="🎁" class="sticker-btn text-2xl p-2 rounded-xl bg-white/10 border border-white/20 transition hover:scale-110">🎁</button>
+                            <button type="button" onclick="selectSticker('⛄')" data-sticker="⛄" class="sticker-btn text-2xl p-2 rounded-xl bg-white/10 border border-white/20 transition hover:scale-110">⛄</button>
+                            <button type="button" onclick="selectSticker('🦌')" data-sticker="🦌" class="sticker-btn text-2xl p-2 rounded-xl bg-white/10 border border-white/20 transition hover:scale-110">🦌</button>
+                            <button type="button" onclick="selectSticker('✨')" data-sticker="✨" class="sticker-btn text-2xl p-2 rounded-xl bg-white/10 border border-white/20 transition hover:scale-110">✨</button>
+                        </div>
+                    </div>
+
+                    <!-- Nút hành động -->
+                    <div class="pt-4 flex flex-col sm:flex-row gap-3">
+                        <button type="button" onclick="previewCard()" class="flex-1 bg-christmas-red hover:bg-[#a1242b] text-white font-semibold py-3 px-6 rounded-xl shadow-lg border border-christmas-gold/40 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-eye"></i>
+                            Xem trước thiệp
+                        </button>
+                        <button type="button" onclick="generateAndCopyShareLink()" class="flex-1 bg-gradient-to-r from-christmas-gold to-[#e6c458] hover:brightness-105 text-christmas-darkGreen font-bold py-3 px-6 rounded-xl shadow-lg transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-link"></i>
+                            Tạo & Copy link gửi người yêu
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Xem trước trực tiếp (Live Mini Preview) -->
+            <div class="lg:col-span-5 flex flex-col items-center">
+                <div class="w-full mb-3 flex items-center justify-between text-xs uppercase tracking-widest text-christmas-lightGold/80 font-semibold px-2">
+                    <span><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Xem nhanh bản thảo</span>
+                </div>
+                <div id="miniPreviewCard" class="w-full rounded-3xl p-6 sm:p-8 shadow-2xl transition-all duration-500 theme-fireplace relative overflow-hidden">
+                    <div class="text-center mb-4">
+                        <span id="miniSticker" class="text-4xl inline-block drop-shadow-md mb-2">❤️</span>
+                        <h3 id="miniTitle" class="font-script text-3xl leading-snug mb-1">Giáng Sinh An Lành Nhé, Tình Yêu!</h3>
+                        <div class="w-16 h-0.5 bg-current opacity-30 mx-auto my-3"></div>
+                    </div>
+                    <p class="text-sm font-semibold mb-2 opacity-90">Gửi <span id="miniRecipient">Em yêu của anh</span>,</p>
+                    <p id="miniMessage" class="text-sm leading-relaxed whitespace-pre-line opacity-90 min-h-[120px]">Giáng sinh năm nay thật đặc biệt vì anh có em ở bên...</p>
+                    <div class="mt-6 text-right">
+                        <p class="text-xs opacity-75 italic">Mãi yêu,</p>
+                        <p id="miniSender" class="font-script text-2xl mt-0.5">Người luôn yêu em</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHẾ ĐỘ 2: XEM THIỆP (MỞ PHONG BÌ) -->
+        <section id="viewSection" class="hidden flex-1 flex flex-col items-center justify-center py-6">
+            
+            <!-- Trạng thái 1: Phong bì đang đóng -->
+            <div id="envelopeStage" class="w-full max-w-lg text-center">
+                <p id="envelopeHint" class="text-christmas-lightGold text-sm sm:text-base font-medium mb-8 animate-bounce">
+                    <i class="fa-solid fa-hand-pointer mr-1.5"></i> Chạm vào con dấu sáp để mở bức thư Giáng Sinh
+                </p>
+
+                <div class="envelope-wrapper mx-auto" id="envelopeWrapper" onclick="openEnvelope()">
+                    <div class="envelope-base">
+                        <!-- Nắp phong bì -->
+                        <div class="envelope-flap"></div>
+                        
+                        <!-- Con dấu sáp trái tim vàng -->
+                        <div class="wax-seal">
+                            <i class="fa-solid fa-heart text-christmas-darkRed text-2xl"></i>
+                        </div>
+
+                        <!-- Bức thư lấp ló bên trong -->
+                        <div class="letter-card-preview theme-fireplace flex flex-col items-center justify-center p-4 text-center">
+                            <span id="peekSticker" class="text-3xl mb-1">❤️</span>
+                            <p class="font-script text-xl truncate w-full px-2" id="peekTitle">Giáng Sinh An Lành</p>
+                        </div>
+
+                        <!-- Túi trước của phong bì -->
+                        <div class="envelope-pocket"></div>
+
+                        <!-- Tên người nhận in trên mặt phong bì -->
+                        <div class="absolute bottom-5 left-0 w-full text-center z-25 pointer-events-none px-4">
+                            <span class="inline-block bg-black/25 backdrop-blur-sm border border-christmas-gold/40 px-4 py-1 rounded-full text-christmas-lightGold font-script text-2xl shadow-md">
+                                Gửi: <span id="envelopeRecipient">Em yêu của anh</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trạng thái 2: Bức thư đầy đủ sau khi mở -->
+            <div id="fullLetterStage" class="hidden w-full max-w-2xl">
+                <div id="fullLetterCard" class="rounded-3xl p-7 sm:p-12 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.75)] theme-fireplace relative overflow-hidden animate-letter-open">
+                    <!-- Họa tiết góc tinh tế -->
+                    <div class="absolute top-4 left-4 text-xl opacity-40 select-none">❄️</div>
+                    <div class="absolute top-4 right-4 text-xl opacity-40 select-none">❄️</div>
+                    <div class="absolute bottom-4 left-4 text-xl opacity-40 select-none">✨</div>
+                    <div class="absolute bottom-4 right-4 text-xl opacity-40 select-none">✨</div>
+
+                    <div class="text-center mb-6">
+                        <div id="viewSticker" class="text-5xl sm:text-6xl mb-3 inline-block drop-shadow-md">❤️</div>
+                        <h2 id="viewTitle" class="font-script text-4xl sm:text-5xl leading-tight mb-2">Giáng Sinh An Lành Nhé, Tình Yêu!</h2>
+                        <div class="flex items-center justify-center gap-3 my-4 opacity-40">
+                            <div class="h-px w-12 sm:w-20 bg-current"></div>
+                            <i class="fa-solid fa-star text-xs"></i>
+                            <div class="h-px w-12 sm:w-20 bg-current"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 text-base sm:text-lg leading-relaxed">
+                        <p class="font-bold">Gửi <span id="viewRecipient">Em yêu của anh</span>,</p>
+                        <p id="viewMessage" class="whitespace-pre-line font-medium opacity-95 min-h-[120px]"></p>
+                    </div>
+
+                    <div class="mt-8 pt-4 border-t border-current/15 flex items-end justify-between">
+                        <div class="text-xs opacity-60 italic">
+                            <i class="fa-regular fa-calendar-heart mr-1"></i> Noel 2026
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs sm:text-sm opacity-75 italic mb-1">Với tất cả yêu thương,</p>
+                            <p id="viewSender" class="font-script text-3xl sm:text-4xl">Người luôn yêu em</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Các nút tiện ích dưới thiệp -->
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="resetEnvelope()" class="bg-black/40 hover:bg-black/60 text-christmas-lightGold border border-christmas-gold/40 px-5 py-2.5 rounded-full text-sm font-medium transition backdrop-blur-md flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> Đóng phong bì lại
+                    </button>
+                    <button onclick="generateAndCopyShareLink()" class="bg-christmas-gold hover:brightness-105 text-christmas-darkGreen px-5 py-2.5 rounded-full text-sm font-bold transition shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-share-nodes"></i> Copy link chia sẻ
+                    </button>
+                    <button onclick="switchMode('compose')" class="bg-christmas-red/90 hover:bg-christmas-red text-white border border-christmas-gold/40 px-5 py-2.5 rounded-full text-sm font-medium transition flex items-center gap-2">
+                        <i class="fa-solid fa-pen"></i> Tự viết thiệp mới
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // --- 1. TRẠNG THÁI ỨNG DỤNG ---
+        const state = {
+            recipient: "Em yêu của anh",
+            sender: "Người luôn yêu em",
+            title: "Giáng Sinh An Lành Nhé, Tình Yêu!",
+            message: "Giáng sinh năm nay thật đặc biệt vì anh có em ở bên. Cảm ơn em đã đến, mang theo nụ cười và sự ấm áp sưởi ấm cả mùa đông lạnh giá của anh. Chúc em luôn xinh đẹp, bình an và mãi hạnh phúc bên anh nhé. Yêu em nhiều lắm!",
+            theme: "fireplace", // 'fireplace' | 'snow' | 'pine'
+            sticker: "❤️",
+            snowEnabled: true,
+            isMusicPlaying: false,
+            isEnvelopeOpen: false
+        };
+
+        // --- 2. HIỆU ỨNG DẢI ĐÈN GIÁNG SINH ---
+        function initLights() {
+            const container = document.getElementById('christmasLights');
+            const colors = ['light-gold', 'light-red', 'light-warm', 'light-green'];
+            const count = Math.floor(window.innerWidth / 48);
+            container.innerHTML = '';
+            for (let i = 0; i < Math.max(count, 10); i++) {
+                const bulb = document.createElement('div');
+                bulb.className = `light-bulb ${colors[i % colors.length]}`;
+                bulb.style.animationDelay = `${(i % 4) * 0.45}s`;
+                container.appendChild(bulb);
+            }
+        }
+
+        // --- 3. HIỆU ỨNG TUYẾT RƠI BẰNG CANVAS ---
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let snowflakes = [];
+        let animationFrameId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            createSnowflakes();
+        }
+
+        function createSnowflakes() {
+            const count = Math.min(Math.floor(window.innerWidth / 12), 110);
+            snowflakes = [];
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 3 + 1.2,
+                    speedY: Math.random() * 1.1 + 0.4,
+                    speedX: Math.random() * 0.6 - 0.3,
+                    opacity: Math.random() * 0.65 + 0.25
+                });
+            }
+        }
+
+        function drawSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (state.snowEnabled) {
+                snowflakes.forEach(flake => {
+                    ctx.beginPath();
+                    ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                    ctx.fill();
+
+                    flake.y += flake.speedY;
+                    flake.x += flake.speedX + Math.sin(flake.y * 0.01) * 0.3;
+
+                    if (flake.y > canvas.height) {
+                        flake.y = -5;
+                        flake.x = Math.random() * canvas.width;
+                    }
+                    if (flake.x > canvas.width) flake.x = 0;
+                    if (flake.x < 0) flake.x = canvas.width;
+                });
+            }
+            animationFrameId = requestAnimationFrame(drawSnow);
+        }
+
+        document.getElementById('toggleSnowBtn').addEventListener('click', () => {
+            state.snowEnabled = !state.snowEnabled;
+            const text = document.getElementById('snowText');
+            const icon = document.getElementById('snowIcon');
+            if (state.snowEnabled) {
+                text.textContent = 'Tuyết: Bật';
+                icon.classList.add('animate-spin');
+                icon.classList.remove('opacity-40');
+            } else {
+                text.textContent = 'Tuyết: Tắt';
+                icon.classList.remove('animate-spin');
+                icon.classList.add('opacity-40');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        });
+
+        // --- 4. HỘP NHẠC GIÁNG SINH (WEB AUDIO API) ---
+        let audioCtx = null;
+        let musicTimer = null;
+        let noteIndex = 0;
+
+        // Tần số các nốt nhạc cho giai điệu "We Wish You a Merry Christmas" (phiên bản hộp nhạc êm dịu)
+        const melody = [
+            { f: 261.63, d: 0.4 }, { f: 349.23, d: 0.4 }, { f: 349.23, d: 0.2 }, { f: 392.00, d: 0.2 }, { f: 349.23, d: 0.2 }, { f: 329.63, d: 0.2 },
+            { f: 293.66, d: 0.4 }, { f: 293.66, d: 0.4 }, { f: 293.66, d: 0.4 },
+            { f: 392.00, d: 0.4 }, { f: 392.00, d: 0.2 }, { f: 440.00, d: 0.2 }, { f: 392.00, d: 0.2 }, { f: 349.23, d: 0.2 },
+            { f: 329.63, d: 0.4 }, { f: 261.63, d: 0.4 }, { f: 261.63, d: 0.4 },
+            { f: 440.00, d: 0.4 }, { f: 440.00, d: 0.2 }, { f: 466.16, d: 0.2 }, { f: 440.00, d: 0.2 }, { f: 392.00, d: 0.2 },
+            { f: 349.23, d: 0.4 }, { f: 293.66, d: 0.4 }, { f: 261.63, d: 0.2 }, { f: 261.63, d: 0.2 },
+            { f: 293.66, d: 0.4 }, { f: 392.00, d: 0.4 }, { f: 329.63, d: 0.4 }, { f: 349.23, d: 0.9 }
+        ];
+
+        function playMusicBoxNote(freq, duration) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine'; // Âm thanh trong trẻo giống hộp nhạc
+            osc.frequency.setValueAtTime(freq * 2, audioCtx.currentTime); // Quãng tám cao cho ngọt ngào
+
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration + 0.4);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration + 0.45);
+        }
+
+        function scheduleNextNote() {
+            if (!state.isMusicPlaying) return;
+            const note = melody[noteIndex];
+            playMusicBoxNote(note.f, note.d);
+            noteIndex = (noteIndex + 1) % melody.length;
+            musicTimer = setTimeout(scheduleNextNote, note.d * 1000 + 80);
+        }
+
+        document.getElementById('toggleMusicBtn').addEventListener('click', () => {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            state.isMusicPlaying = !state.isMusicPlaying;
+            const text = document.getElementById('musicText');
+            const icon = document.getElementById('musicIcon');
+
+            if (state.isMusicPlaying) {
+                text.textContent = 'Tắt nhạc';
+                icon.className = 'fa-solid fa-volume-high animate-pulse';
+                scheduleNextNote();
+            } else {
+                text.textContent = 'Phát nhạc';
+                icon.className = 'fa-solid fa-music';
+                clearTimeout(musicTimer);
+            }
+        });
+
+        // --- 5. LOGIC SOẠN THIỆP & CẬP NHẬT GIAO DIỆN ---
+        function bindFormInputs() {
+            const fields = [
+                { id: 'inputRecipient', key: 'recipient' },
+                { id: 'inputSender', key: 'sender' },
+                { id: 'inputTitle', key: 'title' },
+                { id: 'inputMessage', key: 'message' }
+            ];
+            fields.forEach(({ id, key }) => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    state[key] = e.target.value;
+                    updatePreviews();
+                });
+            });
+        }
+
+        function selectTheme(theme) {
+            state.theme = theme;
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.toggle('ring-2', btn.dataset.theme === theme);
+                btn.classList.toggle('ring-christmas-gold', btn.dataset.theme === theme);
+            });
+            updatePreviews();
+        }
+
+        function selectSticker(sticker) {
+            state.sticker = sticker;
+            document.querySelectorAll('.sticker-btn').forEach(btn => {
+                if (btn.dataset.sticker === sticker) {
+                    btn.className = 'sticker-btn text-2xl p-2 rounded-xl bg-christmas-gold/30 border-2 border-christmas-gold transition hover:scale-110';
+                } else {
+                    btn.className = 'sticker-btn text-2xl p-2 rounded-xl bg-white/10 border border-white/20 transition hover:scale-110';
+                }
+            });
+            updatePreviews();
+        }
+
+        function updatePreviews() {
+            const themeClass = `theme-${state.theme}`;
+            
+            // Cập nhật Mini Preview
+            const miniCard = document.getElementById('miniPreviewCard');
+            miniCard.className = `w-full rounded-3xl p-6 sm:p-8 shadow-2xl transition-all duration-500 ${themeClass} relative overflow-hidden`;
+            document.getElementById('miniRecipient').textContent = state.recipient || 'Người thương';
+            document.getElementById('miniSender').textContent = state.sender || 'Tôi';
+            document.getElementById('miniTitle').textContent = state.title || 'Giáng Sinh An Lành';
+            document.getElementById('miniMessage').textContent = state.message || '...';
+            document.getElementById('miniSticker').textContent = state.sticker;
+
+            // Cập nhật Phong bì & Thiệp đầy đủ
+            document.getElementById('envelopeRecipient').textContent = state.recipient || 'Người thương';
+            document.getElementById('peekTitle').textContent = state.title || 'Giáng Sinh An Lành';
+            document.getElementById('peekSticker').textContent = state.sticker;
+
+            const peekCard = document.querySelector('.letter-card-preview');
+            peekCard.className = `letter-card-preview ${themeClass} flex flex-col items-center justify-center p-4 text-center`;
+
+            const fullCard = document.getElementById('fullLetterCard');
+            fullCard.className = `rounded-3xl p-7 sm:p-12 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.75)] ${themeClass} relative overflow-hidden animate-letter-open`;
+            document.getElementById('viewRecipient').textContent = state.recipient || 'Người thương';
+            document.getElementById('viewSender').textContent = state.sender || 'Tôi';
+            document.getElementById('viewTitle').textContent = state.title || 'Giáng Sinh An Lành';
+            document.getElementById('viewSticker').textContent = state.sticker;
+        }
+
+        // --- 6. CHUYỂN ĐỔI CHẾ ĐỘ & HIỆU ỨNG MỞ PHONG BÌ ---
+        function switchMode(mode) {
+            const composeSec = document.getElementById('composeSection');
+            const viewSec = document.getElementById('viewSection');
+            const tabCompose = document.getElementById('tabCompose');
+            const tabView = document.getElementById('tabView');
+
+            if (mode === 'compose') {
+                composeSec.classList.remove('hidden');
+                viewSec.classList.add('hidden');
+                tabCompose.className = 'px-5 sm:px-7 py-2 rounded-full text-sm font-semibold transition-all bg-christmas-gold text-christmas-darkGreen shadow-md';
+                tabView.className = 'px-5 sm:px-7 py-2 rounded-full text-sm font-semibold transition-all text-christmas-lightGold hover:bg-white/10';
+            } else {
+                composeSec.classList.add('hidden');
+                viewSec.classList.remove('hidden');
+                tabView.className = 'px-5 sm:px-7 py-2 rounded-full text-sm font-semibold transition-all bg-christmas-gold text-christmas-darkGreen shadow-md';
+                tabCompose.className = 'px-5 sm:px-7 py-2 rounded-full text-sm font-semibold transition-all text-christmas-lightGold hover:bg-white/10';
+                updatePreviews();
+                resetEnvelope();
+            }
+        }
+
+        function previewCard() {
+            switchMode('view');
+        }
+
+        let typewriterTimer = null;
+        function startTypewriter(text) {
+            const el = document.getElementById('viewMessage');
+            el.textContent = '';
+            clearInterval(typewriterTimer);
+            let i = 0;
+            typewriterTimer = setInterval(() => {
+                if (i < text.length) {
+                    el.textContent += text.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(typewriterTimer);
+                }
+            }, 28); // Tốc độ chữ chạy ấm áp, dễ đọc
+        }
+
+        function openEnvelope() {
+            if (state.isEnvelopeOpen) return;
+            state.isEnvelopeOpen = true;
+            const wrapper = document.getElementById('envelopeWrapper');
+            const hint = document.getElementById('envelopeHint');
+            wrapper.classList.add('opened');
+            hint.style.opacity = '0';
+
+            // Sau khi phong bì mở và lá thư trượt lên, chuyển sang hiển thị lá thư đầy đủ
+            setTimeout(() => {
+                document.getElementById('envelopeStage').classList.add('hidden');
+                document.getElementById('fullLetterStage').classList.remove('hidden');
+                startTypewriter(state.message || 'Chúc bạn một mùa Giáng Sinh thật an lành và hạnh phúc!');
+            }, 1050);
+        }
+
+        function resetEnvelope() {
+            state.isEnvelopeOpen = false;
+            clearInterval(typewriterTimer);
+            document.getElementById('envelopeWrapper').classList.remove('opened');
+            document.getElementById('envelopeHint').style.opacity = '1';
+            document.getElementById('envelopeStage').classList.remove('hidden');
+            document.getElementById('fullLetterStage').classList.add('hidden');
+        }
+
+        // --- 7. MÃ HÓA & TẠO LINK CHIA SẺ (HỖ TRỢ ĐẦY ĐỦ TIẾNG VIỆT UNICODE) ---
+        function encodeCardData(data) {
+            const jsonStr = JSON.stringify(data);
+            const utf8Bytes = new TextEncoder().encode(jsonStr);
+            let binaryStr = '';
+            utf8Bytes.forEach(byte => { binaryStr += String.fromCharCode(byte); });
+            return btoa(binaryStr).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeCardData(encoded) {
+            try {
+                let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+                while (base64.length % 4) base64 += '=';
+                const binaryStr = atob(base64);
+                const bytes = new Uint8Array(binaryStr.length);
+                for (let i = 0; i < binaryStr.length; i++) {
+                    bytes[i] = binaryStr.charCodeAt(i);
+                }
+                const jsonStr = new TextDecoder().decode(bytes);
+                return JSON.parse(jsonStr);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function generateAndCopyShareLink() {
+            const payload = {
+                r: state.recipient,
+                s: state.sender,
+                t: state.title,
+                m: state.message,
+                th: state.theme,
+                st: state.sticker
+            };
+            const encoded = encodeCardData(payload);
+            const shareUrl = `${window.location.origin}${window.location.pathname}#card=${encoded}`;
+
+            // Sao chép bằng document.execCommand để tương thích tốt trong mọi môi trường iframe
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast('Đã copy link thiệp! Gửi ngay cho người yêu nhé ❤️', 'fa-check-circle');
+        }
+
+        function loadFromHashIfPresent() {
+            const hash = window.location.hash;
+            if (hash && hash.startsWith('#card=')) {
+                const encoded = hash.slice(6);
+                const data = decodeCardData(encoded);
+                if (data) {
+                    state.recipient = data.r || state.recipient;
+                    state.sender = data.s || state.sender;
+                    state.title = data.t || state.title;
+                    state.message = data.m || state.message;
+                    state.theme = data.th || 'fireplace';
+                    state.sticker = data.st || '❤️';
+
+                    // Đồng bộ lại vào ô input nếu người dùng muốn chỉnh sửa tiếp
+                    document.getElementById('inputRecipient').value = state.recipient;
+                    document.getElementById('inputSender').value = state.sender;
+                    document.getElementById('inputTitle').value = state.title;
+                    document.getElementById('inputMessage').value = state.message;
+                    selectTheme(state.theme);
+                    selectSticker(state.sticker);
+
+                    // Tự động mở thẳng chế độ Xem thiệp (Mở phong bì)
+                    switchMode('view');
+                    showToast('Bạn nhận được một tấm thiệp Giáng Sinh!', 'fa-gift');
+                }
+            }
+        }
+
+        // --- 8. HIỂN THỊ THÔNG BÁO TOAST ---
+        let toastTimeout;
+        function showToast(message, iconClass = 'fa-sparkles') {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = message;
+            document.getElementById('toastIcon').className = `fa-solid ${iconClass}`;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // --- 9. KHỞI TẠO ---
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initLights();
+        });
+
+        window.onload = function () {
+            initLights();
+            resizeCanvas();
+            drawSnow();
+            bindFormInputs();
+            updatePreviews();
+            loadFromHashIfPresent();
+        };
+    </script>
+</body>
+</html>
